@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); before 1.0, a minor version may change how the game is built.
 
+## [Unreleased]
+
+### Changed
+- Setup no longer clones CORE-MATH from `gitlab.inria.fr` (it failed on slow connections): the 21 files SwARc compiles are in `third_party/core-math` (MIT, pinned commit; see its README) and `fetch_swarc.sh` points SwARc's CMake at them.
+
 ## [0.1.0] - 2026-11-09
 First playable release. Source only: the game is built on your Mac from your own copy (see the [install guide](docs/guides/install.md)).
 

@@ -25,7 +25,7 @@ Layout of `build/`:
 | `logs/` | all | one log per step |
 
 ## The steps
-1. **`scripts/setup/fetch_swarc.sh`**: clones the `gh3` branch of [our SwARc fork](https://github.com/segovia-no/SwARc/tree/gh3) and checks out the tested commit (`SWARC_COMMIT` in `common.sh`); a checkout already past it is left alone. Then it builds only the lifter: `cmake --preset release && cmake --build --preset release --target recomp_lift`.
+1. **`scripts/setup/fetch_swarc.sh`**: clones the `gh3` branch of [our SwARc fork](https://github.com/segovia-no/SwARc/tree/gh3) and checks out the tested commit (`SWARC_COMMIT` in `common.sh`); a checkout already past it is left alone. Then it builds only the lifter: `cmake --preset release && cmake --build --preset release --target recomp_lift`. SwARc's CMake would clone [CORE-MATH](https://gitlab.inria.fr/core-math/core-math) from `gitlab.inria.fr` for the math functions behind the x64 CRT; that server cuts long transfers and the clone fails on slow connections. `third_party/core-math` holds the 21 files SwARc compiles, at the commit it pins (see its `README.md`), and the script passes it to CMake as `FETCHCONTENT_SOURCE_DIR_COREMATH` (`COREMATH_DIR` picks another folder), so nothing is cloned. If SwARc's list of CORE-MATH functions or its pinned commit changes, update that folder to match.
 2. **`scripts/setup/prepare_inputs.sh`**:
    - checks `GH3.exe`'s SHA-256;
    - UPX-unpacks `fmodex.dll` (`upx -d`, checked against a known hash);

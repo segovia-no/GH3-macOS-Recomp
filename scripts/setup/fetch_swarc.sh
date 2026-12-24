@@ -25,7 +25,13 @@ fi
 step "SwARc lifter"
 (
   cd "$SWARC"
-  cmake --preset release -DRECOMP_LLVM_ROOT="$LLVM_ROOT" > "$LOGS/swarc-configure.log"
+  # The vendored CORE-MATH subset (COREMATH_DIR, default third_party/core-math,
+  # see its README.md) replaces the clone from gitlab.inria.fr, which times
+  # out on some networks.
+  COREMATH="${COREMATH_DIR:-$ROOT/third_party/core-math}"
+  extra=()
+  [ -d "$COREMATH/src" ] && extra+=("-DFETCHCONTENT_SOURCE_DIR_COREMATH=$COREMATH")
+  cmake --preset release -DRECOMP_LLVM_ROOT="$LLVM_ROOT" ${extra[@]+"${extra[@]}"} > "$LOGS/swarc-configure.log"
   cmake --build --preset release --target recomp_lift > "$LOGS/swarc-build.log"
 )
 [ -x "$LIFTER" ] || die "no lifter at $LIFTER (see $LOGS/swarc-build.log)"

@@ -21,7 +21,9 @@
 
 # SwARc checkout (fetched by scripts/setup/fetch_swarc.sh) and
 # optional reference clones used while researching (docs/notes).
-/third_party/
+# third_party/core-math is the exception: a vendored subset, see its README.md.
+/third_party/*
+!/third_party/core-math/
 /ref/
 
 # Local tool and editor state
