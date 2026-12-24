@@ -7,13 +7,98 @@
 
 #include <SDL3/SDL.h>
 
+#include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <sys/stat.h>
+#include <thread>
+#include <vector>
 
 #include "runtime/log.h"
+#include "win32/input_state.h"
 #include "win32/process.h"
+
+// Auto strum (opt-in): GH3_AUTOSTRUM=1 starts with it on, F8 toggles it. Each
+// fret key that goes down (1-5 in the mouse layout, V C X Z Left Shift in the
+// keyboard layout) is followed, after a short delay that lets a chord's other
+// frets arrive, by a left-mouse-button pulse, which is the strum-down the game
+// reads. It also moves menus down, so turn it off (F8) outside of songs.
+// GH3_AUTOSTRUM_KEYS="A,S,J,K,L" names the fret keys when they are rebound
+// (letters, digits, LSHIFT, RSHIFT, SPACE; the bindings live in the game's
+// save, which is not read). GH3_AUTOSTRUM_DELAY_MS (default 25) and
+// GH3_AUTOSTRUM_HOLD_MS (default 40).
+static std::vector<uint8_t> AutoStrumKeys(const char* list) {
+  std::vector<uint8_t> keys;
+  if (!list) return {0x31, 0x32, 0x33, 0x34, 0x35, 0x56, 0x43, 0x58, 0x5A, 0xA0};
+  std::string tok;
+  for (const char* c = list;; c++) {
+    if (*c && *c != ',' && *c != ' ') { tok += char(std::toupper((unsigned char)*c)); continue; }
+    if (tok.size() == 1 && std::isalnum((unsigned char)tok[0])) keys.push_back(uint8_t(tok[0]));
+    else if (tok == "LSHIFT") keys.push_back(0xA0);
+    else if (tok == "RSHIFT") keys.push_back(0xA1);
+    else if (tok == "SPACE") keys.push_back(0x20);
+    else if (!tok.empty()) std::fprintf(stderr, "auto strum: unknown key '%s'\n", tok.c_str());
+    tok.clear();
+    if (!*c) break;
+  }
+  return keys;
+}
+
+// The strum is the left mouse button (the "Keyboard/Mouse" layout) and the
+// "/" key, DIK 0x35 (strum down in the keyboard-only layout; unbound, and so
+// harmless, in the other). GH3_AUTOSTRUM_DIK=<n> picks another DirectInput key
+// code (decimal) for a rebound strum, 0 for none; GH3_AUTOSTRUM_DEBUG=1 logs
+// what the thread sees and sends.
+static void AutoStrumThread(bool on, int delay_ms, int hold_ms, std::vector<uint8_t> frets, int dik) {
+  using clock = std::chrono::steady_clock;
+  const bool debug = std::getenv("GH3_AUTOSTRUM_DEBUG") != nullptr;
+  auto strum = [&](int v) {
+    recomp::EmitRawInput(recomp::RawInput::MouseButton, 0, v);
+    if (dik) recomp::EmitRawInput(recomp::RawInput::Key, uint8_t(dik), v);
+    if (debug) std::fprintf(stderr, "auto strum: %s\n", v ? "down" : "up");
+  };
+  std::vector<uint8_t> prev(frets.size(), 0);
+  uint8_t prev_toggle = 0;
+  bool pending = false, down = false;
+  clock::time_point at;
+  for (;; std::this_thread::sleep_for(std::chrono::milliseconds(2))) {
+    uint8_t t = recomp::g_key_down[0x77];  // F8
+    if (t && !prev_toggle) {
+      on = !on;
+      std::fprintf(stderr, "auto strum %s\n", on ? "on" : "off");
+    }
+    prev_toggle = t;
+    bool edge = false;
+    for (size_t i = 0; i < frets.size(); i++) {
+      uint8_t k = recomp::g_key_down[frets[i]];
+      if (k && !prev[i]) {
+        edge = true;
+        if (debug) std::fprintf(stderr, "auto strum: fret key 0x%02x down (%s)\n", frets[i], on ? "on" : "off");
+      }
+      prev[i] = k;
+    }
+    auto now = clock::now();
+    if (down) {
+      if (now >= at) {
+        strum(0);
+        down = false;
+      }
+      if (edge && on) pending = true;  // strummed again once released
+      continue;
+    }
+    if (edge && on && !pending) {
+      pending = true;
+      at = now + std::chrono::milliseconds(delay_ms);
+    } else if (pending && now >= at) {
+      pending = false;
+      strum(1);
+      down = true;
+      at = now + std::chrono::milliseconds(hold_ms);
+    }
+  }
+}
 
 int main(int argc, char** argv) {
   std::string game_dir;
@@ -47,6 +132,14 @@ int main(int argc, char** argv) {
   // SDL_AUDIO_DEVICE_SAMPLE_FRAMES already in the environment wins.
   setenv("SDL_AUDIO_DEVICE_SAMPLE_FRAMES", "256", 0);
   const std::string exe = argc > 2 ? argv[2] : game_dir + "/GH3.exe";
+
+  if (std::getenv("GH3_AUTOSTRUM")) {
+    auto ms = [](const char* v, int d) { const char* e = std::getenv(v); return e ? std::atoi(e) : d; };
+    std::thread(AutoStrumThread, std::atoi(std::getenv("GH3_AUTOSTRUM")) != 0,
+                ms("GH3_AUTOSTRUM_DELAY_MS", 25), ms("GH3_AUTOSTRUM_HOLD_MS", 40),
+                AutoStrumKeys(std::getenv("GH3_AUTOSTRUM_KEYS")), ms("GH3_AUTOSTRUM_DIK", 0x35))
+        .detach();
+  }
 
   recomp::win32::GameConfig game;
   game.id = "gh3";

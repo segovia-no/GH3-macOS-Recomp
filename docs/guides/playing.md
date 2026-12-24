@@ -29,6 +29,20 @@ For a keyboard-only layout, go to the options menu → button binding → **"Res
 
 Any action can be rebound in the same menu. Bindings are saved in `~/Library/Application Support/gh3/AspyrConfig.ini`.
 
+### Auto strum (optional)
+Every note has to be strummed, and the strum is a mouse button in the default layout. To play on the keyboard alone, turn on **auto strum**: each time a fret key goes down, the game gets a strum-down a moment later, so you only press the frets.
+
+```sh
+open --env GH3_AUTOSTRUM=1 "build/Guitar Hero III.app"
+```
+
+- **F8** turns it on and off while the game runs. Leave it off in menus: the strum is also "menu down", so pressing green to confirm would move the selection.
+- It watches the default fret keys: `1` `2` `3` `4` `5` (mouse layout) and `V` `C` `X` `Z` Left Shift (keyboard-only layout). If you rebound them, name your keys with `GH3_AUTOSTRUM_KEYS`, for example `GH3_AUTOSTRUM_KEYS=A,S,J,K,L` (letters, digits, `LSHIFT`, `RSHIFT`, `SPACE`). The game keeps its bindings in the save, and they are not read.
+- The strum is sent as the left mouse button (mouse layout) and the `/` key (strum down in the keyboard-only layout; unbound in the other). If you bound strum down to another key, give its DirectInput scan code with `GH3_AUTOSTRUM_DIK` (decimal; `0` for none).
+- The strum starts 25 ms after the fret goes down, so the other frets of a chord arrive first, and lasts 40 ms (`GH3_AUTOSTRUM_DELAY_MS`, `GH3_AUTOSTRUM_HOLD_MS`). `GH3_AUTOSTRUM_DEBUG=1` logs each fret and strum.
+
+Each new fret press is a strum: unlike a "no strum" mode, holding frets while notes pass hits nothing. Hammer-ons and pull-offs work as they do with a guitar. Xbox 360 guitars are not affected.
+
 ### Xbox 360 wireless guitars and gamepads
 Plug the **Xbox 360 Wireless Receiver for Windows** into your Mac; clones work too. macOS has no driver for it, so the game reads it directly over USB. Nothing needs to be installed, and no system settings change.
 
@@ -70,5 +84,6 @@ open --env GH3_FULLSCREEN=desktop "build/Guitar Hero III.app"
 | `GH3_RESOLUTION=WxH` | the window size when `AspyrConfig.ini` has none |
 | `GH3_VSYNC=0` | turn vsync off |
 | `GH3_FPS_REPORT=1` | log the frame rate once a second (to `~/Library/Logs/Guitar Hero III.log`) |
+| `GH3_AUTOSTRUM=1` | auto strum, on at start (`0`: off until F8); see [Auto strum](#auto-strum-optional) |
 
 Saves and settings are in `~/Library/Application Support/gh3`; the Windows paths the game uses are mapped under `drive_c/` there.
