@@ -59,6 +59,8 @@ In-game options (resolution, quality, crowd, ...) are saved to `~/Library/Applic
 
 **Window size:** by default the window is the largest 16:9 size that fits in 85% of your desktop. To choose another size, set it in the game's options or in `AspyrConfig.ini` (`Video.Width`, `Video.Height`).
 
+**Shaders:** the game's shaders are compiled in the background when it opens, and kept in `~/Library/Application Support/gh3/shader-cache.bin`. The first launch takes about 20 seconds to do it; a song started before that may stutter. The file is made from the game's own shaders: don't share it. Deleting it is safe.
+
 **Switches** for the app, given as environment variables. Finder doesn't pass these, so launch with `open --env`:
 ```sh
 open --env GH3_FULLSCREEN=desktop "build/Guitar Hero III.app"
@@ -69,6 +71,8 @@ open --env GH3_FULLSCREEN=desktop "build/Guitar Hero III.app"
 | `GH3_FULLSCREEN=window\|desktop\|exclusive` | windowed (default), borderless fullscreen, or exclusive fullscreen |
 | `GH3_RESOLUTION=WxH` | the window size when `AspyrConfig.ini` has none |
 | `GH3_VSYNC=0` | turn vsync off |
+| `GH3_SHADER_CACHE=0` | neither read nor write the shader cache |
+| `GH3_HITCH=20` | log every frame slower than 20 ms, with what it spent the time on |
 | `GH3_FPS_REPORT=1` | log the frame rate once a second (to `~/Library/Logs/Guitar Hero III.log`) |
 
 Saves and settings are in `~/Library/Application Support/gh3`; the Windows paths the game uses are mapped under `drive_c/` there.

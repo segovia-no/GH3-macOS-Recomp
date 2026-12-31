@@ -12,6 +12,7 @@
 #include <string>
 #include <sys/stat.h>
 
+#include "runtime/gfx/device.h"
 #include "runtime/log.h"
 #include "win32/process.h"
 
@@ -47,6 +48,10 @@ int main(int argc, char** argv) {
   // SDL_AUDIO_DEVICE_SAMPLE_FRAMES already in the environment wins.
   setenv("SDL_AUDIO_DEVICE_SAMPLE_FRAMES", "256", 0);
   const std::string exe = argc > 2 ? argv[2] : game_dir + "/GH3.exe";
+
+  // All of the game's compiled shaders are in this file: the renderer
+  // prepares them in the background, so that none stops a song.
+  recomp::gfx::SetShaderLibrary(game_dir + "/DATA/FXFILES/MaterialLibrary.bin.xen");
 
   recomp::win32::GameConfig game;
   game.id = "gh3";
