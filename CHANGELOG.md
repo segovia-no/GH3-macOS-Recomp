@@ -2,6 +2,10 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); before 1.0, a minor version may change how the game is built.
 
+## Unreleased
+### Fixed
+- The second launch fell back to 1024x768, because the game had saved a resolution of 0x0.
+
 ## [0.1.0] - 2026-11-09
 First playable release. Source only: the game is built on your Mac from your own copy (see the [install guide](docs/guides/install.md)).
 

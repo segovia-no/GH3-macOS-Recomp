@@ -13,7 +13,8 @@
 // - Video.Width/Height default to the largest 16:9 display mode within 85%
 //   of the desktop (the game's own default, 1024x768, is a tiny window on
 //   a high-density display: SwARc sizes windows in pixels). GH3_RESOLUTION
-//   =WxH overrides it; a value saved in the config file wins over both.
+//   =WxH overrides it; a value saved in the config file wins over both,
+//   except 0, which the game writes back when it never had one.
 // - DefWindowProcA tracks activation for IsActive and forwards to user32.
 // - GetConfigNumber returns a double in ST0 (cdecl), so it pushes onto the
 //   guest's x87 stack.
@@ -99,7 +100,9 @@ double GetNumber(const std::string& key, double def) {
   std::lock_guard<std::mutex> l(g_cfg_mu);
   LoadConfig();
   auto it = g_cfg.find(key);
-  return it == g_cfg.end() ? def : std::strtod(it->second.c_str(), nullptr);
+  if (it == g_cfg.end()) return def;
+  const double v = std::strtod(it->second.c_str(), nullptr);
+  return v == 0 && (key == "Video.Width" || key == "Video.Height") ? def : v;
 }
 
 void SetNumber(const std::string& key, double v) {
