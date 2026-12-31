@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); before 1.0, a minor version may change how the game is built.
 
+## Unreleased
+### Fixed
+- Freezes when a song starts and at random moments in it: shaders and pipelines were compiled in the frame that first drew with them. They are now compiled in the background at launch and kept between runs.
+- The second launch fell back to 1024x768, because the game had saved a resolution of 0x0.
+
+### Added
+- `GH3_HITCH=ms` says what each slow frame spent its time on.
+
 ## [0.1.0] - 2026-11-09
 First playable release. Source only: the game is built on your Mac from your own copy (see the [install guide](docs/guides/install.md)).
 

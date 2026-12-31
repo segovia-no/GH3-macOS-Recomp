@@ -11,7 +11,7 @@ SWARC="${SWARC_DIR:-$ROOT/third_party/SwARc}"
 # upstream plus the generic changes this port needs (docs/dev/architecture.md).
 SWARC_URL="https://github.com/segovia-no/SwARc.git"
 SWARC_BRANCH="gh3"
-SWARC_COMMIT="4a7ec399886952f90a643a75c8ecde42deeba6ca"
+SWARC_COMMIT="20165f5d24068737d31153c667eea486d9a12572"
 
 INPUT="$BUILD/input"      # GH3.exe and the DLLs that are lifted with it
 SYMBOLS="$BUILD/symbols"  # per module: pe_symbols.py output, manifests/ghidra tables
