@@ -70,5 +70,6 @@ open --env GH3_FULLSCREEN=desktop "build/Guitar Hero III.app"
 | `GH3_RESOLUTION=WxH` | the window size when `AspyrConfig.ini` has none |
 | `GH3_VSYNC=0` | turn vsync off |
 | `GH3_FPS_REPORT=1` | log the frame rate once a second (to `~/Library/Logs/Guitar Hero III.log`) |
+| `GH3_HITCH=20` | log every frame slower than 20 ms (any number of ms) |
 
 Saves and settings are in `~/Library/Application Support/gh3`; the Windows paths the game uses are mapped under `drive_c/` there.

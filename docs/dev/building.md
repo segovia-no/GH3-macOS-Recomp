@@ -54,6 +54,7 @@ Switches for `play.sh` (environment variables, passed through to the game):
 |---|---|
 | `GH3_RESOLUTION=WxH`, `GH3_FULLSCREEN=window\|desktop\|exclusive` | window size and mode |
 | `GH3_FPS_REPORT=1` | frame rate in the log once a second |
+| `GH3_HITCH=ms` | every frame slower than `ms` in the log, with its number and time since launch |
 | `GH3_PROFILE=1` | the frame rate, plus a 5 s CPU sample of the game (`sample`) every 15 s into `build/prof/` |
 | `GH3_TRACE=1`, `GH3_TRACE_FILTER=<dll>` | log every import call (optionally only one DLL's) |
 | `GH3_AUDIO_DUMP=<file.wav>` | record what the mixer plays (float32 stereo, 48 kHz) |
