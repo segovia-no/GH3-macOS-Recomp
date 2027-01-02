@@ -25,7 +25,7 @@ Layout of `build/`:
 | `logs/` | all | one log per step |
 
 ## The steps
-1. **`scripts/setup/fetch_swarc.sh`**: clones the `gh3` branch of [our SwARc fork](https://github.com/segovia-no/SwARc/tree/gh3) and checks out the tested commit (`SWARC_COMMIT` in `common.sh`); a checkout already past it is left alone. Then it builds only the lifter: `cmake --preset release && cmake --build --preset release --target recomp_lift`.
+1. **`scripts/setup/fetch_swarc.sh`**: clones the `gh3` branch of [our SwARc fork](https://github.com/segovia-no/SwARc/tree/gh3) and checks out the tested commit (`SWARC_COMMIT` in `common.sh`), fetching it by its hash if the branch doesn't have it; a checkout already past it is left alone. Then it builds only the lifter: `cmake --preset release && cmake --build --preset release --target recomp_lift`.
 2. **`scripts/setup/prepare_inputs.sh`**:
    - checks `GH3.exe`'s SHA-256;
    - UPX-unpacks `fmodex.dll` (`upx -d`, checked against a known hash);
@@ -68,7 +68,7 @@ git switch gh3
 # edit, build (scripts/setup/build.sh), test, commit
 git push origin gh3        # or a pull request to segovia-no/SwARc
 ```
-Then set `SWARC_COMMIT` in `scripts/setup/common.sh` to the new commit and commit that here. While you work, `fetch_swarc.sh` uses a checkout that is ahead of `SWARC_COMMIT` as it is. To pick up upstream SwARc, rebase `gh3` onto `upstream/main` (the remote `upstream`: `git remote add upstream https://github.com/JTM-rootstorm/SwARc.git`), re-lift and compare `build/generated`.
+Then set `SWARC_COMMIT` in `scripts/setup/common.sh` to the new commit and commit that here. The commit only has to be on GitHub, not merged: `fetch_swarc.sh` fetches it by its hash, so a pull request here can be built from a fresh clone while its SwARc pull request is open (update the hash if that commit is rebased or squashed when it merges). While you work, `fetch_swarc.sh` uses a checkout that is ahead of `SWARC_COMMIT` as it is. To pick up upstream SwARc, rebase `gh3` onto `upstream/main` (the remote `upstream`: `git remote add upstream https://github.com/JTM-rootstorm/SwARc.git`), re-lift and compare `build/generated`.
 After lifter changes, re-lift and diff `build/generated` before and after: lifter output should not change unintentionally. SwARc's own rules are in its `CLAUDE.md` and `ARCHITECTURE.md`; nothing game-specific goes into SwARc.
 
 ## Regenerating the manifests

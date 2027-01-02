@@ -1,15 +1,17 @@
 #!/bin/bash
 # Checks out SwARc at the tested commit (SWARC_COMMIT, on the gh3 branch of
 # this project's fork) in third_party/SwARc and builds its lifter
-# (recomp_lift). A checkout already past that commit (SwARc work in
-# progress on the branch) is used as it is.
+# (recomp_lift). The commit is fetched by its hash, so it can also be one of
+# a pull request to the fork that is not merged yet. A checkout already past
+# that commit (SwARc work in progress on the branch) is used as it is.
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
 step "SwARc ($SWARC_COMMIT)"
 [ -d "$SWARC/.git" ] || git clone -q --branch "$SWARC_BRANCH" "$SWARC_URL" "$SWARC"
 if ! git -C "$SWARC" cat-file -e "$SWARC_COMMIT^{commit}" 2>/dev/null; then
-  git -C "$SWARC" fetch -q "$SWARC_URL" "$SWARC_BRANCH"
+  git -C "$SWARC" fetch -q "$SWARC_URL" "$SWARC_COMMIT" ||
+    die "cannot fetch SwARc $SWARC_COMMIT from $SWARC_URL"
 fi
 head="$(git -C "$SWARC" rev-parse HEAD)"
 if [ "$head" = "$SWARC_COMMIT" ]; then
